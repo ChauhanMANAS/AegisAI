@@ -2,8 +2,8 @@
 JWT Service
 
 Responsibilities:
-- Generate Access Tokens
-- Generate Refresh Tokens
+- Create Access Tokens
+- Create Refresh Tokens
 - Decode JWT Tokens
 - Verify JWT Tokens
 """
@@ -18,31 +18,32 @@ from app.core.config import settings
 
 class JWTService:
     """
-    Service responsible for JWT token operations.
+    Handles JWT token generation and verification.
     """
 
     ALGORITHM = "HS256"
+    REFRESH_TOKEN_EXPIRE_DAYS = 7
 
     def create_access_token(
         self,
-        subject: str,
-        expires_delta: timedelta | None = None,
+        user_id: str,
+        email: str,
+        role: str,
     ) -> str:
         """
         Create an access token.
         """
 
-        if expires_delta:
-            expire = datetime.now(timezone.utc) + expires_delta
-        else:
-            expire = datetime.now(timezone.utc) + timedelta(
-                minutes=settings.access_token_expire_minutes
-            )
+        expire = datetime.now(timezone.utc) + timedelta(
+            minutes=settings.access_token_expire_minutes
+        )
 
         payload = {
-            "sub": subject,
-            "exp": expire,
+            "sub": user_id,
+            "email": email,
+            "role": role,
             "type": "access",
+            "exp": expire,
         }
 
         return jwt.encode(
@@ -53,18 +54,20 @@ class JWTService:
 
     def create_refresh_token(
         self,
-        subject: str,
+        user_id: str,
     ) -> str:
         """
         Create a refresh token.
         """
 
-        expire = datetime.now(timezone.utc) + timedelta(days=7)
+        expire = datetime.now(timezone.utc) + timedelta(
+            days=self.REFRESH_TOKEN_EXPIRE_DAYS
+        )
 
         payload = {
-            "sub": subject,
-            "exp": expire,
+            "sub": user_id,
             "type": "refresh",
+            "exp": expire,
         }
 
         return jwt.encode(

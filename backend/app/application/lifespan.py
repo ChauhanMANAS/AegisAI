@@ -14,13 +14,13 @@ async def lifespan(app: FastAPI):
     Handles application startup and shutdown events.
     """
 
-    logger.info("Starting AegisAI Backend...")
+    logger.info("🚀 Starting AegisAI Backend...")
 
     await database_manager.connect()
 
     user_repository = UserRepository()
 
-    await user_repository.create_table()
+    await user_repository.create_indexes()
 
     yield
 

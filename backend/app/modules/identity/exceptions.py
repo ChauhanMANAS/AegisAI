@@ -1,22 +1,42 @@
-class UserAlreadyExists(Exception):
-    """
-    Raised when a user already exists.
-    """
+from fastapi import status
 
-    pass
+from app.shared.exceptions.application import ApplicationException
 
 
-class InvalidCredentials(Exception):
+class UserAlreadyExists(ApplicationException):
     """
-    Raised when credentials are invalid.
+    Raised when a user with the given email already exists.
     """
 
-    pass
+    def __init__(self):
+        super().__init__(
+            message="A user with this email already exists.",
+            code="USER_ALREADY_EXISTS",
+            status_code=status.HTTP_409_CONFLICT,
+        )
 
 
-class UserNotFound(Exception):
+class InvalidCredentials(ApplicationException):
     """
-    Raised when user is not found.
+    Raised when login credentials are invalid.
     """
 
-    pass
+    def __init__(self):
+        super().__init__(
+            message="Invalid email or password.",
+            code="INVALID_CREDENTIALS",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+
+class UserNotFound(ApplicationException):
+    """
+    Raised when a user cannot be found.
+    """
+
+    def __init__(self):
+        super().__init__(
+            message="User not found.",
+            code="USER_NOT_FOUND",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
