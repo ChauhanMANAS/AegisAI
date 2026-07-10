@@ -1,23 +1,21 @@
 from pymongo import ASCENDING
 
-from app.core.database.manager import database_manager
 from app.modules.identity.models.user import User
 from app.shared.database.base_repository import BaseRepository
 
 
 class UserRepository(BaseRepository[User]):
+    """
+    Repository for user persistence.
+    """
 
-    COLLECTION_NAME = "users"
+    collection_name = "users"
+    model = User
 
-    def __init__(self):
-        super().__init__(
-            collection=database_manager.get_collection(
-                self.COLLECTION_NAME
-            ),
-            model=User,
-        )
-
-    async def create_indexes(self):
+    async def create_indexes(self) -> None:
+        """
+        Create MongoDB indexes for the users collection.
+        """
 
         await self.collection.create_index(
             [("email", ASCENDING)],
@@ -28,9 +26,17 @@ class UserRepository(BaseRepository[User]):
         self,
         email: str,
     ) -> User | None:
+        """
+        Find a user by email address.
+        """
 
-        return await self.find_one(
+        document = await self.collection.find_one(
             {
                 "email": email.lower(),
             }
         )
+
+        if document is None:
+            return None
+
+        return self.model.model_validate(document)

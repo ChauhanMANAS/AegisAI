@@ -1,24 +1,18 @@
 """
 JWT Service
-
-Responsibilities:
-- Create Access Tokens
-- Create Refresh Tokens
-- Decode JWT Tokens
-- Verify JWT Tokens
 """
 
 from datetime import datetime, timedelta, timezone
-from typing import Any
 
 from jose import JWTError, jwt
 
 from app.core.config import settings
+from app.modules.identity.schemas.token_payload import TokenPayload
 
 
 class JWTService:
     """
-    Handles JWT token generation and verification.
+    Handles JWT creation and validation.
     """
 
     ALGORITHM = "HS256"
@@ -30,9 +24,6 @@ class JWTService:
         email: str,
         role: str,
     ) -> str:
-        """
-        Create an access token.
-        """
 
         expire = datetime.now(timezone.utc) + timedelta(
             minutes=settings.access_token_expire_minutes
@@ -56,9 +47,6 @@ class JWTService:
         self,
         user_id: str,
     ) -> str:
-        """
-        Create a refresh token.
-        """
 
         expire = datetime.now(timezone.utc) + timedelta(
             days=self.REFRESH_TOKEN_EXPIRE_DAYS
@@ -76,29 +64,22 @@ class JWTService:
             algorithm=self.ALGORITHM,
         )
 
-    def decode_token(
-        self,
-        token: str,
-    ) -> dict[str, Any]:
-        """
-        Decode a JWT token.
-        """
-
-        return jwt.decode(
-            token,
-            settings.secret_key,
-            algorithms=[self.ALGORITHM],
-        )
-
     def verify_token(
         self,
         token: str,
-    ) -> dict[str, Any] | None:
+    ) -> TokenPayload | None:
         """
-        Verify a JWT token.
+        Verify a JWT and return a typed payload.
         """
 
         try:
-            return self.decode_token(token)
+            payload = jwt.decode(
+                token,
+                settings.secret_key,
+                algorithms=[self.ALGORITHM],
+            )
+
+            return TokenPayload.model_validate(payload)
+
         except JWTError:
             return None

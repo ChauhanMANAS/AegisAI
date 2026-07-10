@@ -62,16 +62,18 @@ class AuthService:
 
         created_user = await self.repository.create(user)
 
-        return UserResponse(
-            id=str(created_user.id),
-            first_name=created_user.first_name,
-            last_name=created_user.last_name,
-            email=created_user.email,
-            role=created_user.role,
-            is_active=created_user.is_active,
-            is_verified=created_user.is_verified,
-            created_at=created_user.created_at,
-        )
+        # return UserResponse(
+        #     id=str(created_user.id),
+        #     first_name=created_user.first_name,
+        #     last_name=created_user.last_name,
+        #     email=created_user.email,
+        #     role=created_user.role,
+        #     is_active=created_user.is_active,
+        #     is_verified=created_user.is_verified,
+        #     created_at=created_user.created_at,
+        # )
+
+        return UserResponse.from_user(created_user)
 
     async def login(
         self,

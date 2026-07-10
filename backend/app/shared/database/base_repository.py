@@ -1,24 +1,30 @@
-from typing import Generic, TypeVar, Type
+from abc import ABC
+from typing import Generic, TypeVar
 
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorCollection
+from pydantic import BaseModel
 
-T = TypeVar("T")
+from app.core.database.manager import database_manager
+
+T = TypeVar("T", bound=BaseModel)
 
 
-class BaseRepository(Generic[T]):
+class BaseRepository(Generic[T], ABC):
+    """
+    Base repository providing common CRUD operations.
+    """
 
-    def __init__(
-        self,
-        collection: AsyncIOMotorCollection,
-        model: Type[T],
-    ):
-        self.collection = collection
-        self.model = model
+    collection_name: str
+    model: type[T]
+
+    @property
+    def collection(self) -> AsyncIOMotorCollection:
+        return database_manager.database[self.collection_name]
 
     async def create(self, model: T) -> T:
         """
-        Insert a document into MongoDB.
+        Insert a document.
         """
 
         document = model.model_dump(
@@ -28,45 +34,81 @@ class BaseRepository(Generic[T]):
 
         result = await self.collection.insert_one(document)
 
-        created_document = await self.collection.find_one(
+        created = await self.collection.find_one(
             {"_id": result.inserted_id}
         )
 
-        return self.model.model_validate(created_document)
-    
+        return self.model.model_validate(created)
 
-    async def find_by_id(self, document_id: str) -> T | None:
+    async def find_by_id(
+        self,
+        document_id: str,
+    ) -> T | None:
+        """
+        Find a document by its MongoDB ObjectId.
+        """
+
+        if not ObjectId.is_valid(document_id):
+            return None
+
         document = await self.collection.find_one(
-            {"_id": ObjectId(document_id)})
+            {
+                "_id": ObjectId(document_id)
+            }
+        )
 
         if document is None:
             return None
 
         return self.model.model_validate(document)
-    
-    async def find_one(self, filters: dict):
 
-        document = await self.collection.find_one(filters)
+    async def update(
+        self,
+        document_id: str,
+        update_data: dict,
+    ) -> T | None:
+        """
+        Update a document.
+        """
 
-        if not document:
+        if not ObjectId.is_valid(document_id):
             return None
 
-        return self.model.model_validate(document)
-    
-    async def exists(self, filters: dict):
-
-        return (
-            await self.collection.count_documents(
-                filters,
-                limit=1,
-            )
-            > 0
+        await self.collection.update_one(
+            {
+                "_id": ObjectId(document_id)
+            },
+            {
+                "$set": update_data
+            },
         )
-    
-    async def delete(self, document_id: str):
+
+        updated = await self.collection.find_one(
+            {
+                "_id": ObjectId(document_id)
+            }
+        )
+
+        if updated is None:
+            return None
+
+        return self.model.model_validate(updated)
+
+    async def delete(
+        self,
+        document_id: str,
+    ) -> bool:
+        """
+        Delete a document.
+        """
+
+        if not ObjectId.is_valid(document_id):
+            return False
 
         result = await self.collection.delete_one(
-            {"_id": ObjectId(document_id)}
+            {
+                "_id": ObjectId(document_id)
+            }
         )
 
         return result.deleted_count == 1
