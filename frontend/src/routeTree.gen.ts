@@ -13,8 +13,10 @@ import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RiskRouteImport } from './routes/risk'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as CopilotRouteImport } from './routes/copilot'
 import { Route as AlertsRouteImport } from './routes/alerts'
@@ -41,6 +43,11 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -49,6 +56,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocumentsRoute = DocumentsRouteImport.update({
@@ -83,8 +95,10 @@ export interface FileRoutesByFullPath {
   '/alerts': typeof AlertsRoute
   '/copilot': typeof CopilotRoute
   '/documents': typeof DocumentsRoute
+  '/login': typeof LoginRoute
   '/portfolio': typeof PortfolioRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
@@ -96,8 +110,10 @@ export interface FileRoutesByTo {
   '/alerts': typeof AlertsRoute
   '/copilot': typeof CopilotRoute
   '/documents': typeof DocumentsRoute
+  '/login': typeof LoginRoute
   '/portfolio': typeof PortfolioRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
@@ -110,8 +126,10 @@ export interface FileRoutesById {
   '/alerts': typeof AlertsRoute
   '/copilot': typeof CopilotRoute
   '/documents': typeof DocumentsRoute
+  '/login': typeof LoginRoute
   '/portfolio': typeof PortfolioRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
@@ -125,8 +143,10 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/copilot'
     | '/documents'
+    | '/login'
     | '/portfolio'
     | '/profile'
+    | '/register'
     | '/reports'
     | '/risk'
     | '/settings'
@@ -138,8 +158,10 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/copilot'
     | '/documents'
+    | '/login'
     | '/portfolio'
     | '/profile'
+    | '/register'
     | '/reports'
     | '/risk'
     | '/settings'
@@ -151,8 +173,10 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/copilot'
     | '/documents'
+    | '/login'
     | '/portfolio'
     | '/profile'
+    | '/register'
     | '/reports'
     | '/risk'
     | '/settings'
@@ -165,8 +189,10 @@ export interface RootRouteChildren {
   AlertsRoute: typeof AlertsRoute
   CopilotRoute: typeof CopilotRoute
   DocumentsRoute: typeof DocumentsRoute
+  LoginRoute: typeof LoginRoute
   PortfolioRoute: typeof PortfolioRoute
   ProfileRoute: typeof ProfileRoute
+  RegisterRoute: typeof RegisterRoute
   ReportsRoute: typeof ReportsRoute
   RiskRoute: typeof RiskRoute
   SettingsRoute: typeof SettingsRoute
@@ -203,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -215,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/documents': {
@@ -261,8 +301,10 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsRoute: AlertsRoute,
   CopilotRoute: CopilotRoute,
   DocumentsRoute: DocumentsRoute,
+  LoginRoute: LoginRoute,
   PortfolioRoute: PortfolioRoute,
   ProfileRoute: ProfileRoute,
+  RegisterRoute: RegisterRoute,
   ReportsRoute: ReportsRoute,
   RiskRoute: RiskRoute,
   SettingsRoute: SettingsRoute,
